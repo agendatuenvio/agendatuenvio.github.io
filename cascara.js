@@ -7,7 +7,7 @@
   var CONFIG = '<script>var API_URL=' + JSON.stringify(API_URL) + ';var MARCA=' + JSON.stringify(MARCA) +
     ';var CONTACTO_WA=' + JSON.stringify(CONTACTO_WA) + ';<\/script>';
 
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(function () {});
 
   function leer() { try { return JSON.parse(localStorage.getItem(K) || 'null'); } catch (e) { return null; } }
   function guardar(d) { try { localStorage.setItem(K, JSON.stringify(d)); } catch (e) {} }
