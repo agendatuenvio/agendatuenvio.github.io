@@ -17,10 +17,17 @@
     document.open(); document.write(html); document.close();
   }
 
+  // Cada intento espera como máximo 20 s; así nunca se queda "Cargando…" para siempre.
   function pedir(v) {
-    return fetch(API_URL, { method: 'POST', body: JSON.stringify({ action: 'pagina', n: n, v: v || '' }) })
+    var ctl = window.AbortController ? new AbortController() : null;
+    var reloj = setTimeout(function () { if (ctl) ctl.abort(); }, 20000);
+    return fetch(API_URL + (API_URL.indexOf('?') < 0 ? '?' : '&') + 't=' + Date.now(), {
+      method: 'POST', cache: 'no-store', body: JSON.stringify({ action: 'pagina', n: n, v: v || '' }),
+      signal: ctl ? ctl.signal : undefined
+    })
       .then(function (r) { return r.json(); })
-      .then(function (r) { if (!r.ok) throw new Error(r.error); return r.data; });
+      .then(function (r) { clearTimeout(reloj); if (!r.ok) throw new Error(r.error); return r.data; },
+        function (e) { clearTimeout(reloj); throw e; });
   }
 
   function error(msg) {
@@ -30,11 +37,16 @@
   }
 
   function primeraVez(intento) {
-    pedir('').then(function (d) { guardar(d); mostrar(d.html); }).catch(function () {
-      if (intento < 3) setTimeout(function () { primeraVez(intento + 1); }, 1200 * (intento + 1));
-      else error('No se pudo cargar. Revisa tu conexión.');
+    var el = document.getElementById('carga');
+    var aviso = setTimeout(function () { if (el) el.innerHTML = 'Cargando…<br><small>La primera vez puede tardar unos segundos</small>'; }, 4000);
+    pedir('').then(function (d) { clearTimeout(aviso); guardar(d); mostrar(d.html); }).catch(function () {
+      clearTimeout(aviso);
+      if (intento < 3) setTimeout(function () { primeraVez(intento + 1); }, 1500 * (intento + 1));
+      else error('No se pudo cargar. Revisa tu conexión e inténtalo de nuevo.');
     });
   }
+
+  if (typeof API_URL === 'undefined') { error('No se pudo cargar la configuración.'); return; }
 
   var g = leer();
   if (g && g.html) {
