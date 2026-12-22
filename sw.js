@@ -1,5 +1,5 @@
 // Permite instalar la app y abrirla aunque la señal sea mala.
-var CACHE = 'envios-v3';
+var CACHE = 'envios-v4';
 var ARCHIVOS = ['./', 'index.html', 'panel.html', 'seguimiento.html', 'admin.html', 'config.js', 'cascara.js', 'manifest.json', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(ARCHIVOS); }).then(function () { return self.skipWaiting(); }));

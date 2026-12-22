@@ -57,7 +57,9 @@
       // Si llegó rápido y la persona aún no tocó nada, muestra la versión nueva ya
       if (Date.now() - inicio < 2500 && !window.__tocado) mostrar(d.html);
     }).catch(function () {});
-    mostrar(g.html);
+    // Se muestra cuando la página terminó de abrir; si no, quedaba debajo del "Cargando…"
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(function () { mostrar(g.html); }, 0); });
+    else setTimeout(function () { mostrar(g.html); }, 0);
     ['pointerdown', 'keydown'].forEach(function (ev) { window.addEventListener(ev, function () { window.__tocado = true; }, true); });
   } else {
     primeraVez(0);
